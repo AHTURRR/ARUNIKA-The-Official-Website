@@ -1,19 +1,82 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import PixelParticles from './PixelParticles.jsx';
+import useTypewriter from '../hooks/useTypewriter.js';
+import { NPC_DIALOG } from '../data/gameUi.js';
 
 export default function Hero({
+  timeMode,
   timeConfig,
+  reducedMotion,
   isPlaying,
   isMuted,
   volume,
   onTogglePlay,
   onToggleMute,
-  onVolumeChange
+  onVolumeChange,
+  onOpenBag
 }) {
+  const heroRef = useRef(null);
+  const lines = NPC_DIALOG[timeMode] || NPC_DIALOG.siang;
+  const [lineIdx, setLineIdx] = useState(0);
+  const { shown, done } = useTypewriter(lines[lineIdx % lines.length], {
+    speed: 45,
+    instant: reducedMotion
+  });
+
+  useEffect(() => setLineIdx(0), [timeMode]);
+
+  useEffect(() => {
+    if (!done) return undefined;
+    const t = setTimeout(() => setLineIdx((i) => i + 1), 2800);
+    return () => clearTimeout(t);
+  }, [done]);
+
+  function handlePointerMove(e) {
+    if (reducedMotion || !heroRef.current) return;
+    const r = heroRef.current.getBoundingClientRect();
+    heroRef.current.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+    heroRef.current.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+  }
+
+  function resetParallax() {
+    heroRef.current?.style.setProperty('--px', 0);
+    heroRef.current?.style.setProperty('--py', 0);
+  }
+
   return (
-    <section id="hero" className="hero">
+    <section
+      id="hero"
+      className="hero"
+      ref={heroRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetParallax}
+    >
       <div className="hero-art-layer" aria-hidden="true">
-        <img src={timeConfig.heroImg} alt={timeConfig.heroAlt} className="pixel-art" />
+        <img key={timeConfig.heroImg} src={timeConfig.heroImg} alt="" className="pixel-art hero-img" />
         <div className="hero-fade" />
+      </div>
+
+      {!reducedMotion && <PixelParticles mode={timeMode} />}
+
+      {/* HUD seperti di dalam game */}
+      <div className="hud hud-left game-panel" aria-label="Status Raka">
+        <span className="hud-avatar" aria-hidden="true" />
+        <span className="hud-text">
+          <strong>
+            RAKA <span>{timeConfig.clock}</span>
+          </strong>
+          <small>Arunika</small>
+        </span>
+      </div>
+
+      <button type="button" className="hud hud-right game-panel" onClick={onOpenBag}>
+        <span className="hud-money">Rp500.000</span>
+        <span className="hud-key">I: Tas</span>
+      </button>
+
+      <div className="speech-bubble" aria-live="polite">
+        {shown}
+        {!done && <span className="caret caret-dark" />}
       </div>
 
       <div className="hero-content">
@@ -23,29 +86,53 @@ export default function Hero({
         </div>
 
         <h1 className="hero-title">
-          Langit yang<br />
-          Terlupakan<br />
-          <span className="accent-word">Arunika</span>
+          <span className="hero-kicker">Langit yang Terlupakan</span>
+          <span className="hero-logo" data-text="ARUNIKA">
+            ARUNIKA
+          </span>
         </h1>
 
-        <p className="hero-desc">
-          <strong>Interactive Narrative Companion</strong> untuk{' '}
-          <em>Langit yang Terlupakan (The Forgotten Sky)</em>—game petualangan naratif 2D pixel art
-          bernuansa misteri, realisme magis, dan psikologis di kota pesisir Arunika.
-        </p>
-
-        <div className="hero-actions">
-          <a href="#dunia" className="btn-pill-primary">Jelajahi Dunia →</a>
-          <a href="#cuplikan-cerita" className="btn-pill-secondary">Coba Cuplikan Cerita</a>
+        <div className="hero-desc game-panel">
+          <span className="dialog-name">Narator</span>
+          <p>
+            <strong>Interactive Narrative Companion</strong> untuk{' '}
+            <em>The Forgotten Sky</em>—petualangan naratif 2D pixel art bernuansa misteri, realisme
+            magis, dan psikologis di kota pesisir Arunika.
+          </p>
         </div>
 
-        <div className="ambient-audio-bar" role="region" aria-label="Kontrol audio suasana Sore di Arunika">
+        <div className="hero-actions">
+          <a href="#dunia" className="btn-pill-primary">
+            ▶ Jelajahi Dunia
+          </a>
+          <a href="#cuplikan-cerita" className="btn-pill-secondary">
+            Coba Cuplikan Cerita
+          </a>
+        </div>
+
+        <div
+          className="ambient-audio-bar game-panel"
+          role="region"
+          aria-label="Kontrol audio suasana Sore di Arunika"
+        >
           <button type="button" className="reel-btn" aria-pressed={isPlaying} onClick={onTogglePlay}>
-            <span className="reel-circle" aria-hidden="true">
-              <span>{isPlaying ? '❚❚' : '▶'}</span>
+            <span className={`reel-circle ${isPlaying ? 'is-spinning' : ''}`} aria-hidden="true">
+              {isPlaying ? '❚❚' : '▶'}
             </span>
-            <span>{isPlaying ? 'Jeda "Sore di Arunika"' : 'Putar "Sore di Arunika"'}</span>
+            <span className="reel-label">
+              <small>BGM</small>
+              Sore di Arunika
+            </span>
           </button>
+
+          {isPlaying && (
+            <span className="eq-bars" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+          )}
 
           <div className="audio-subcontrols">
             <button
@@ -55,7 +142,7 @@ export default function Hero({
               onClick={onToggleMute}
               title="Bisukan suara"
             >
-              {isMuted ? 'Bisu' : 'Suara'}
+              {isMuted ? '🔇' : '🔊'}
             </button>
             <label className="volume-wrap" aria-label="Volume musik">
               <input
@@ -71,9 +158,11 @@ export default function Hero({
         </div>
       </div>
 
-      <svg className="hero-wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0,40 C360,80 1080,0 1440,42 L1440,70 L0,70 Z" />
-      </svg>
+      <a href="#dunia" className="interact-prompt hero-prompt">
+        <kbd>E</kbd> – Jelajahi Arunika
+      </a>
+
+      <div className="hero-ground" aria-hidden="true" />
     </section>
   );
 }

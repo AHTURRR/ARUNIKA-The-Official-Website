@@ -6,7 +6,7 @@ export default function DevJournal({ entries }) {
   return (
     <section id="jurnal" className="section-pad">
       <div className="section-header-center">
-        <p className="eyebrow-wide">DEVELOPMENT JOURNAL</p>
+        <p className="eyebrow-wide">AREA 07 • DEVELOPMENT JOURNAL</p>
         <h2 className="pixel-heading">Catatan Pengembangan</h2>
         <p className="body-muted">
           Dokumentasi progres berdasarkan milestone dan catatan teknis di repositori proyek.
@@ -15,7 +15,7 @@ export default function DevJournal({ entries }) {
 
       <div className="journal-grid">
         {entries.map((entry) => (
-          <article key={entry.slug} className="journal-card">
+          <article key={entry.slug} className="journal-card game-panel">
             <div className="journal-meta">
               <span>{entry.category}</span>
               <span className="status-pill status-verified">{entry.date}</span>
@@ -27,7 +27,7 @@ export default function DevJournal({ entries }) {
               className="journal-read-btn"
               onClick={() => setSelected(entry)}
             >
-              Baca catatan →
+              ▶ Baca catatan
             </button>
           </article>
         ))}
@@ -43,7 +43,7 @@ export default function DevJournal({ entries }) {
             if (e.target === e.currentTarget) setSelected(null);
           }}
         >
-          <div className="modal-card">
+          <div className="modal-card game-panel">
             <button
               type="button"
               className="modal-close"

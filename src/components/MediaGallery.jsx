@@ -14,7 +14,7 @@ export default function MediaGallery({ media, onOpenLightbox }) {
   return (
     <section id="media" className="section-pad section-soft">
       <div className="section-header-center">
-        <p className="eyebrow-wide">MEDIA GALLERY</p>
+        <p className="eyebrow-wide">AREA 06 • MEDIA GALLERY</p>
         <h2 className="pixel-heading">Cuplikan Visual &amp; Lingkungan</h2>
         <p className="body-muted">
           Tangkapan layar resmi dari repositori ARUNIKA. Klik gambar untuk melihat ukuran penuh
@@ -29,20 +29,35 @@ export default function MediaGallery({ media, onOpenLightbox }) {
             type="button"
             className={`filter-pill ${filter === f.id ? 'is-active' : ''}`}
             onClick={() => setFilter(f.id)}
+            aria-pressed={filter === f.id}
           >
             {f.label}
           </button>
         ))}
       </div>
 
-      <div className="media-grid">
-        {visibleItems.map((item) => (
+      <div className="media-grid" key={filter}>
+        {visibleItems.map((item, i) => (
           <figure
             key={item.src}
             className="media-card"
+            style={{ animationDelay: `${i * 60}ms` }}
+            role="button"
+            tabIndex={0}
             onClick={() => onOpenLightbox(item)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onOpenLightbox(item);
+              }
+            }}
           >
-            <img src={item.src} alt={item.title} className="pixel-art" loading="lazy" />
+            <div className="media-thumb">
+              <img src={item.src} alt={item.title} className="pixel-art" loading="lazy" />
+              <span className="interact-prompt media-prompt">
+                <kbd>E</kbd> – Lihat
+              </span>
+            </div>
             <figcaption>
               <span>{item.title}</span>
               <span className="media-tag">{item.categoryLabel}</span>

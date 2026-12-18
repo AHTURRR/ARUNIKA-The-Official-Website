@@ -10,7 +10,7 @@ export default function CharacterArchive({ characters }) {
   return (
     <section id="karakter" className="section-pad">
       <div className="section-header-center">
-        <p className="eyebrow-wide">CHARACTER ARCHIVE</p>
+        <p className="eyebrow-wide">AREA 03 • CHARACTER ARCHIVE</p>
         <h2 className="pixel-heading">Tokoh Terverifikasi</h2>
         <p className="body-muted">
           Arsip tokoh yang nama, peran, dan hubungannya telah terkonfirmasi dari dokumentasi resmi
@@ -19,13 +19,16 @@ export default function CharacterArchive({ characters }) {
       </div>
 
       <div className="character-grid">
-        {characters.map((ch) => {
+        {characters.map((ch, i) => {
           const isSpoiler = ch.spoilerLevel === 'mild';
           const isOpen = !!revealed[ch.name];
 
           return (
-            <article key={ch.name} className="char-card">
-              <img src={ch.portrait} alt={ch.name} className="pixel-art" loading="lazy" />
+            <article key={ch.name} className="char-card game-panel">
+              <div className="char-portrait">
+                <img src={ch.portrait} alt={ch.name} className="pixel-art" loading="lazy" />
+                <span className="char-index">No.{String(i + 1).padStart(2, '0')}</span>
+              </div>
               <div className="char-body">
                 <span className="status-pill status-verified" style={{ alignSelf: 'flex-start' }}>
                   {ch.verificationStatus}
@@ -42,7 +45,7 @@ export default function CharacterArchive({ characters }) {
                     style={{ alignSelf: 'flex-start' }}
                     onClick={() => toggleReveal(ch.name)}
                   >
-                    {isOpen ? 'Sembunyikan Spoiler' : 'Buka Spoiler Ringan'}
+                    {isOpen ? '🙈 Sembunyikan Spoiler' : '👁 Buka Spoiler Ringan'}
                   </button>
                 )}
                 <div className="char-meta">

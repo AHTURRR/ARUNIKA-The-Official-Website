@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ARUNIKA_DATA } from './data/arunikaData.js';
+import { AREAS, INTRO_LINES, INVENTORY } from './data/gameUi.js';
 import Navbar from './components/Navbar.jsx';
 import Hero from './components/Hero.jsx';
 import WorldExplorer from './components/WorldExplorer.jsx';
@@ -8,12 +9,47 @@ import RakaPhone from './components/RakaPhone.jsx';
 import StoryPreview from './components/StoryPreview.jsx';
 import MediaGallery from './components/MediaGallery.jsx';
 import DevJournal from './components/DevJournal.jsx';
+import TitleScreen from './components/TitleScreen.jsx';
+import TasRaka from './components/TasRaka.jsx';
+
+const TIME_ORDER = ['siang', 'sore', 'malam'];
+const MECH_ICONS = ['🚶', '💬', '🎒', '📱', '🌗', '🐈'];
+const INTRO_KEY = 'arunika-intro-seen';
+
+const REVEAL_SELECTORS = [
+  '.section-header-center',
+  '.two-col-editorial',
+  '.spec-card',
+  '.world-route',
+  '.world-detail-card',
+  '.char-card',
+  '.mech-card',
+  '.controls-card',
+  '.phone-column',
+  '.story-preview-card',
+  '.filter-bar',
+  '.journal-card',
+  '.quote-text',
+  '.proto-left',
+  '.proto-right'
+].join(',');
+
+function isTypingTarget(el) {
+  return el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+}
 
 export default function App() {
   const [timeMode, setTimeMode] = useState('siang');
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(
+    () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+  );
   const [spoilerOpen, setSpoilerOpen] = useState(false);
   const [lightboxItem, setLightboxItem] = useState(null);
+  const [showIntro, setShowIntro] = useState(() => !sessionStorage.getItem(INTRO_KEY));
+  const [bagOpen, setBagOpen] = useState(false);
+  const [activeArea, setActiveArea] = useState('hero');
+  const [toast, setToast] = useState(null);
+  const firstArea = useRef(true);
 
   // Audio state (no autoplay — PRD 8.10)
   const audioRef = useRef(null);
@@ -22,6 +58,7 @@ export default function App() {
   const [volume, setVolume] = useState(0.7);
 
   const timeConfig = ARUNIKA_DATA.timeModes[timeMode] || ARUNIKA_DATA.timeModes.siang;
+  const areaLabel = AREAS.find((a) => a.id === activeArea)?.label || 'Arunika';
 
   useEffect(() => {
     document.documentElement.setAttribute('data-time', timeMode);
@@ -31,17 +68,57 @@ export default function App() {
     document.documentElement.setAttribute('data-reduced-motion', String(reducedMotion));
   }, [reducedMotion]);
 
+  // Scroll reveal bergaya "piksel" (steps) untuk kartu & panel.
   useEffect(() => {
-    function onKeyDown(e) {
-      if (e.key === 'Escape' && lightboxItem) {
-        setLightboxItem(null);
-      }
-    }
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxItem]);
+    if (showIntro) return undefined;
+    const els = Array.from(document.querySelectorAll(REVEAL_SELECTORS));
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+    els.forEach((el) => {
+      const siblings = Array.from(el.parentElement?.children || []);
+      const idx = siblings.filter((s) => s.matches(REVEAL_SELECTORS)).indexOf(el);
+      el.style.setProperty('--reveal-delay', `${Math.max(idx, 0) % 4 * 90}ms`);
+      el.classList.add('reveal');
+      io.observe(el);
+    });
+    return () => io.disconnect();
+  }, [showIntro]);
 
-  async function handleTogglePlay() {
+  // Deteksi area aktif (untuk HUD navbar & banner nama area).
+  useEffect(() => {
+    const sections = AREAS.map((a) => document.getElementById(a.id)).filter(Boolean);
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveArea(entry.target.id);
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    sections.forEach((s) => io.observe(s));
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (firstArea.current) {
+      firstArea.current = false;
+      return undefined;
+    }
+    setToast(areaLabel);
+    const t = setTimeout(() => setToast(null), 1900);
+    return () => clearTimeout(t);
+  }, [areaLabel]);
+
+  const handleTogglePlay = useCallback(async () => {
     const audio = audioRef.current;
     if (!audio) return;
     if (audio.paused) {
@@ -56,7 +133,7 @@ export default function App() {
       audio.pause();
       setIsPlaying(false);
     }
-  }
+  }, [volume]);
 
   function handleToggleMute() {
     const audio = audioRef.current;
@@ -81,11 +158,79 @@ export default function App() {
     }
   }
 
+  const cycleTime = useCallback(() => {
+    setTimeMode((t) => TIME_ORDER[(TIME_ORDER.indexOf(t) + 1) % TIME_ORDER.length]);
+  }, []);
+
+  const goToArea = useCallback(
+    (dir) => {
+      const idx = AREAS.findIndex((a) => a.id === activeArea);
+      const next = AREAS[Math.min(Math.max(idx + dir, 0), AREAS.length - 1)];
+      document.getElementById(next.id)?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+    },
+    [activeArea, reducedMotion]
+  );
+
+  function handleBagAction(action) {
+    setBagOpen(false);
+    if (action === 'time') cycleTime();
+    if (action === 'phone') {
+      document.getElementById('hp-raka')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+    }
+  }
+
+  function finishIntro() {
+    sessionStorage.setItem(INTRO_KEY, '1');
+    setShowIntro(false);
+  }
+
+  // Kontrol keyboard global ala game.
+  useEffect(() => {
+    function onKeyDown(e) {
+      if (showIntro || bagOpen || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isTypingTarget(e.target)) return;
+      if (e.key === 'Escape') {
+        setLightboxItem(null);
+        return;
+      }
+      if (lightboxItem) return;
+      switch (e.key.toLowerCase()) {
+        case 'w':
+          goToArea(-1);
+          break;
+        case 's':
+          goToArea(1);
+          break;
+        case 'i':
+          e.preventDefault();
+          setBagOpen(true);
+          break;
+        case 't':
+          cycleTime();
+          break;
+        case 'm':
+          handleTogglePlay();
+          break;
+        case 'e':
+          if (activeArea === 'hero') goToArea(2);
+          break;
+        default:
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showIntro, bagOpen, lightboxItem, goToArea, cycleTime, handleTogglePlay, activeArea]);
+
   return (
     <>
+      {showIntro && (
+        <TitleScreen lines={INTRO_LINES} onFinish={finishIntro} instant={reducedMotion} />
+      )}
+
       <div className="ambient-backdrop" aria-hidden="true">
-        <img src={timeConfig.heroImg} alt="" className="pixel-art" />
+        <img key={timeConfig.heroImg} src={timeConfig.heroImg} alt="" className="pixel-art" />
       </div>
+      <div className="crt-overlay" aria-hidden="true" />
 
       <audio ref={audioRef} loop preload="none">
         <source src="/assets/audio/sore-di-arunika.wav" type="audio/wav" />
@@ -97,17 +242,22 @@ export default function App() {
           onChangeTime={setTimeMode}
           reducedMotion={reducedMotion}
           onToggleMotion={() => setReducedMotion((v) => !v)}
+          activeArea={activeArea}
+          areaLabel={areaLabel}
         />
 
         <main>
           <Hero
+            timeMode={timeMode}
             timeConfig={timeConfig}
+            reducedMotion={reducedMotion}
             isPlaying={isPlaying}
             isMuted={isMuted}
             volume={volume}
             onTogglePlay={handleTogglePlay}
             onToggleMute={handleToggleMute}
             onVolumeChange={handleVolumeChange}
+            onOpenBag={() => setBagOpen(true)}
           />
 
           {/* About the Game & Story (PRD 8.2 & 8.3) */}
@@ -125,6 +275,9 @@ export default function App() {
                   }
                 >
                   <img src="/assets/images/pembuka.png" alt="Raka tertidur di dalam kereta" className="pixel-art" loading="lazy" />
+                  <span className="interact-prompt media-prompt">
+                    <kbd>E</kbd> – Lihat
+                  </span>
                 </figure>
                 <figure
                   className="collage-inset"
@@ -138,12 +291,17 @@ export default function App() {
                 >
                   <img src="/assets/images/mimpi.png" alt="Mimpi tentang rumah di atas bukit" className="pixel-art" loading="lazy" />
                 </figure>
+                <div className="collage-bubble" aria-hidden="true">
+                  Zzz...
+                </div>
               </div>
 
               <div>
-                <p className="eyebrow-wide">TENTANG GAME &amp; PREMIS CERITA</p>
+                <p className="eyebrow-wide">AREA 01 • TENTANG GAME &amp; PREMIS</p>
                 <h2 className="pixel-heading">
-                  Pulang ke Kota<br />Pesisir Arunika
+                  Pulang ke Kota
+                  <br />
+                  Pesisir <span className="accent-word">Arunika</span>
                 </h2>
                 <p className="body-muted">
                   Dalam perjalanan pulang kampung naik kereta, <strong>Raka Aditya</strong> tertidur
@@ -157,9 +315,9 @@ export default function App() {
                   ditulis dan tidak dispekulasikan di sini.
                 </p>
 
-                <div className="spoiler-box">
+                <div className={`spoiler-box game-panel ${spoilerOpen ? 'is-open' : ''}`}>
                   <div className="spoiler-head">
-                    <span className="status-pill status-verified">Ringkasan Adegan 3 (Spoiler Ringan)</span>
+                    <span className="status-pill status-exp">⚠ Ringkasan Adegan 3 (Spoiler Ringan)</span>
                     <button
                       type="button"
                       className="mini-btn"
@@ -170,7 +328,7 @@ export default function App() {
                     </button>
                   </div>
                   {spoilerOpen && (
-                    <p className="spoiler-text">
+                    <p className="spoiler-text swap-in">
                       Pada pagi hari setelah bermalam di Desa Pendek, Raka mengantar Adik hingga
                       gerbang <strong>SDN 1 Arunika</strong>, lalu melewati{' '}
                       <strong>Gang Kenanga</strong>. Di sana ia menolong seorang mahasiswi yang
@@ -183,30 +341,30 @@ export default function App() {
             </div>
 
             <dl className="spec-grid" aria-label="Informasi teknis game ARUNIKA">
-              <div className="spec-card">
-                <dt>Judul Game</dt>
+              <div className="spec-card game-panel">
+                <dt>🎮 Judul Game</dt>
                 <dd>
                   {ARUNIKA_DATA.game.title} <span>({ARUNIKA_DATA.game.subtitle})</span>
                 </dd>
               </div>
-              <div className="spec-card">
-                <dt>Genre</dt>
+              <div className="spec-card game-panel">
+                <dt>🗺 Genre</dt>
                 <dd>{ARUNIKA_DATA.game.genre}</dd>
               </div>
-              <div className="spec-card">
-                <dt>Gaya Visual &amp; Nuansa</dt>
+              <div className="spec-card game-panel">
+                <dt>🎨 Gaya Visual &amp; Nuansa</dt>
                 <dd>
                   {ARUNIKA_DATA.game.visualStyle} • {ARUNIKA_DATA.game.atmosphere}
                 </dd>
               </div>
-              <div className="spec-card">
-                <dt>Engine &amp; Platform</dt>
+              <div className="spec-card game-panel">
+                <dt>⚙ Engine &amp; Platform</dt>
                 <dd>
                   {ARUNIKA_DATA.game.engine} • {ARUNIKA_DATA.game.platform}
                 </dd>
               </div>
-              <div className="spec-card">
-                <dt>Status Pengembangan</dt>
+              <div className="spec-card game-panel">
+                <dt>🚧 Status</dt>
                 <dd>
                   <strong>{ARUNIKA_DATA.game.developmentStatus}</strong>
                 </dd>
@@ -214,17 +372,14 @@ export default function App() {
             </dl>
           </section>
 
-          <WorldExplorer
-            locations={ARUNIKA_DATA.locations}
-            onOpenLightbox={setLightboxItem}
-          />
+          <WorldExplorer locations={ARUNIKA_DATA.locations} onOpenLightbox={setLightboxItem} />
 
           <CharacterArchive characters={ARUNIKA_DATA.characters} />
 
           {/* Gameplay & Dynamic HP Raka (PRD 8.6) */}
           <section id="gameplay" className="section-pad section-soft">
             <div className="section-header-center">
-              <p className="eyebrow-wide">GAMEPLAY &amp; MEKANIK</p>
+              <p className="eyebrow-wide">AREA 04 • GAMEPLAY &amp; MEKANIK</p>
               <h2 className="pixel-heading">Cara Bermain di Arunika</h2>
               <p className="body-muted">
                 Mekanik eksplorasi, interaksi lokal, tas bawaan, ponsel Raka, dan siklus
@@ -233,8 +388,11 @@ export default function App() {
             </div>
 
             <div className="mechanics-grid">
-              {ARUNIKA_DATA.gameplayMechanics.map((m) => (
-                <article key={m.title} className="mech-card">
+              {ARUNIKA_DATA.gameplayMechanics.map((m, i) => (
+                <article key={m.title} className="mech-card game-panel">
+                  <span className="mech-icon" aria-hidden="true">
+                    {MECH_ICONS[i % MECH_ICONS.length]}
+                  </span>
                   <h3>{m.title}</h3>
                   <p>{m.desc}</p>
                 </article>
@@ -242,7 +400,7 @@ export default function App() {
             </div>
 
             <div id="hp-raka" className="hp-section-grid">
-              <div className="controls-card">
+              <div className="controls-card game-panel">
                 <div className="card-top-row">
                   <p className="eyebrow-wide">KONTROL PROTOTIPE</p>
                   <span className="status-pill status-verified">Verified / In Prototype</span>
@@ -259,16 +417,15 @@ export default function App() {
                             <kbd>{k}</kbd>
                           </React.Fragment>
                         ))}
-                        {c.extra && (
-                          <small style={{ color: 'var(--text-muted)' }}>({c.extra})</small>
-                        )}
+                        {c.extra && <small className="key-extra">({c.extra})</small>}
                       </span>
                     </li>
                   ))}
                 </ul>
                 <p className="tiny-note">
-                  Catatan PRD: kontrol perlu diperiksa ulang terhadap build rilis terbaru sebelum
-                  publikasi penuh.
+                  💡 Di website ini kamu juga bisa menekan <kbd>W</kbd>/<kbd>S</kbd> untuk pindah
+                  area, <kbd>I</kbd> untuk membuka tas, <kbd>T</kbd> ganti waktu, dan <kbd>M</kbd>{' '}
+                  untuk musik.
                 </p>
               </div>
 
@@ -281,7 +438,7 @@ export default function App() {
             </div>
           </section>
 
-          <StoryPreview nodes={ARUNIKA_DATA.storyPreviewNodes} />
+          <StoryPreview nodes={ARUNIKA_DATA.storyPreviewNodes} reducedMotion={reducedMotion} />
 
           <MediaGallery media={ARUNIKA_DATA.media} onOpenLightbox={setLightboxItem} />
 
@@ -292,9 +449,12 @@ export default function App() {
               <img src="/assets/images/stasiun.png" alt="" className="pixel-art" loading="lazy" />
               <div className="quote-fade" />
             </div>
-            <blockquote className="quote-text">
-              <span className="quote-mark" aria-hidden="true">“</span>
-              Cerita kecil di kota pesisir,<br />
+            <blockquote className="quote-text game-panel">
+              <span className="quote-mark" aria-hidden="true">
+                “
+              </span>
+              Cerita kecil di kota pesisir,
+              <br />
               tentang ingatan yang pulang.
             </blockquote>
           </section>
@@ -312,20 +472,10 @@ export default function App() {
             </div>
             <div className="proto-right">
               <div className="proto-btn-row">
-                <a
-                  href={ARUNIKA_DATA.game.repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-pill-primary"
-                >
-                  Repositori GitHub ↗
+                <a href={ARUNIKA_DATA.game.repoUrl} target="_blank" rel="noopener noreferrer" className="btn-pill-primary">
+                  ▶ Repositori GitHub
                 </a>
-                <a
-                  href={ARUNIKA_DATA.game.issuesUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-pill-secondary"
-                >
+                <a href={ARUNIKA_DATA.game.issuesUrl} target="_blank" rel="noopener noreferrer" className="btn-pill-secondary">
                   Masukan &amp; Bug ↗
                 </a>
               </div>
@@ -339,6 +489,36 @@ export default function App() {
           </section>
         </main>
       </div>
+
+      {/* Banner nama area ala game */}
+      <div className={`area-toast game-panel ${toast ? 'is-on' : ''}`} aria-hidden="true">
+        📍 {toast || areaLabel}
+      </div>
+
+      {/* Bar petunjuk tombol ala game */}
+      <div className="keybar" role="toolbar" aria-label="Pintasan keyboard">
+        <button type="button" onClick={() => goToArea(-1)}>
+          <kbd>W</kbd>
+          <kbd>S</kbd>
+          <span>Area</span>
+        </button>
+        <button type="button" onClick={() => setBagOpen(true)}>
+          <kbd>I</kbd>
+          <span>Tas</span>
+        </button>
+        <button type="button" onClick={cycleTime}>
+          <kbd>T</kbd>
+          <span>Waktu</span>
+        </button>
+        <button type="button" onClick={handleTogglePlay} aria-pressed={isPlaying}>
+          <kbd>M</kbd>
+          <span>{isPlaying ? 'Jeda' : 'Musik'}</span>
+        </button>
+      </div>
+
+      {bagOpen && (
+        <TasRaka items={INVENTORY} onClose={() => setBagOpen(false)} onAction={handleBagAction} />
+      )}
 
       {lightboxItem && (
         <div
@@ -358,7 +538,9 @@ export default function App() {
           >
             &times;
           </button>
-          <img src={lightboxItem.src} alt={lightboxItem.caption || 'Cuplikan ARUNIKA'} className="pixel-art" />
+          <div className="lightbox-frame game-panel">
+            <img src={lightboxItem.src} alt={lightboxItem.caption || 'Cuplikan ARUNIKA'} className="pixel-art" />
+          </div>
           <p>{lightboxItem.caption}</p>
           <small className="lightbox-credit">
             {lightboxItem.credit || 'Pixel art original ARUNIKA (Aseprite)'}

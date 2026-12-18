@@ -1,28 +1,53 @@
 import React from 'react';
 
 const TIME_OPTIONS = [
-  { id: 'siang', label: 'Siang', title: 'Suasana Siang (10:15)' },
-  { id: 'sore', label: 'Sore', title: 'Suasana Sore (17:15)' },
-  { id: 'malam', label: 'Malam', title: 'Suasana Malam (21:30)' }
+  { id: 'siang', icon: '☀', label: 'Siang', title: 'Suasana Siang (10:15)' },
+  { id: 'sore', icon: '🌇', label: 'Sore', title: 'Suasana Sore (17:15)' },
+  { id: 'malam', icon: '🌙', label: 'Malam', title: 'Suasana Malam (21:30)' }
 ];
 
-export default function Navbar({ timeMode, onChangeTime, reducedMotion, onToggleMotion }) {
+const LINKS = [
+  { id: 'tentang', label: 'Tentang' },
+  { id: 'dunia', label: 'Dunia' },
+  { id: 'karakter', label: 'Karakter' },
+  { id: 'gameplay', label: 'Gameplay' },
+  { id: 'cuplikan-cerita', label: 'Cuplikan' },
+  { id: 'media', label: 'Media' },
+  { id: 'jurnal', label: 'Jurnal' }
+];
+
+export default function Navbar({
+  timeMode,
+  onChangeTime,
+  reducedMotion,
+  onToggleMotion,
+  activeArea,
+  areaLabel
+}) {
   return (
     <header className="site-header">
       <div className="header-inner">
         <a href="#hero" className="brand">
           <span className="brand-badge-icon" aria-hidden="true" />
-          <span className="brand-name">ARUNIKA</span>
+          <span className="brand-stack">
+            <span className="brand-name">ARUNIKA</span>
+            <span className="brand-area" aria-live="polite">
+              📍 {areaLabel}
+            </span>
+          </span>
         </a>
 
         <nav className="nav-links" aria-label="Navigasi utama">
-          <a href="#tentang">Tentang</a>
-          <a href="#dunia">Dunia</a>
-          <a href="#karakter">Karakter</a>
-          <a href="#gameplay">Gameplay</a>
-          <a href="#cuplikan-cerita">Cuplikan</a>
-          <a href="#media">Media</a>
-          <a href="#jurnal">Jurnal</a>
+          {LINKS.map((l) => (
+            <a
+              key={l.id}
+              href={`#${l.id}`}
+              className={activeArea === l.id ? 'is-active' : ''}
+              aria-current={activeArea === l.id ? 'true' : undefined}
+            >
+              {l.label}
+            </a>
+          ))}
         </nav>
 
         <div className="header-controls">
@@ -34,8 +59,9 @@ export default function Navbar({ timeMode, onChangeTime, reducedMotion, onToggle
                 className={`time-btn ${timeMode === opt.id ? 'is-active' : ''}`}
                 onClick={() => onChangeTime(opt.id)}
                 title={opt.title}
+                aria-pressed={timeMode === opt.id}
               >
-                {opt.label}
+                <span aria-hidden="true">{opt.icon}</span> {opt.label}
               </button>
             ))}
           </div>
