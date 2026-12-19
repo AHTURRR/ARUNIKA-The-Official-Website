@@ -85,10 +85,9 @@ body {
   margin: 0;
   font-family: var(--font-ui);
   color: var(--text);
-  background: linear-gradient(180deg, var(--sky-top), var(--sky-bot));
-  background-attachment: fixed;
+  background: var(--panel);
   line-height: 1.6;
-  padding: clamp(0.85rem, 2.6vw, 2rem) clamp(0.5rem, 2vw, 1.4rem) 5rem;
+  padding: 0;
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='24' shape-rendering='crispEdges'%3E%3Cpolygon points='2,2 2,19 6,15 9,22 12,21 9,14 15,14' fill='%23fffaf0' stroke='%230b0f1e' stroke-width='2'/%3E%3C/svg%3E") 2 2, auto;
   -webkit-font-smoothing: antialiased;
 }
@@ -155,25 +154,7 @@ img {
   right: -4px;
 }
 
-/* ---------- Backdrop & frame ---------- */
-.ambient-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  overflow: hidden;
-  background: linear-gradient(180deg, var(--sky-top), var(--sky-bot));
-}
-
-.ambient-backdrop img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(14px) saturate(1.15);
-  transform: scale(1.08);
-  opacity: 0.6;
-  animation: fade-in 0.8s ease both;
-}
-
+/* ---------- Fullscreen frame ---------- */
 .crt-overlay {
   position: fixed;
   inset: 0;
@@ -185,16 +166,14 @@ img {
 }
 
 .page-frame {
-  max-width: 1160px;
-  margin-inline: auto;
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  margin: 0;
   background: var(--panel);
-  border: 4px solid var(--ink);
-  border-radius: 6px;
-  box-shadow:
-    inset 0 0 0 3px var(--frame),
-    inset 0 0 0 6px var(--ink),
-    0 14px 0 rgba(0, 0, 0, 0.3),
-    0 30px 80px rgba(0, 0, 0, 0.35);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
   overflow: clip;
   transition: background-color 0.4s ease;
 }
@@ -215,7 +194,7 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: 0.8rem;
-  padding: 0.7rem clamp(1rem, 3vw, 2rem);
+  padding: 0.7rem max(clamp(1rem, 3vw, 2rem), calc((100% - 1180px) / 2));
   flex-wrap: wrap;
 }
 
@@ -410,8 +389,8 @@ img {
   --px: 0;
   --py: 0;
   position: relative;
-  min-height: clamp(560px, 78vh, 720px);
-  padding: 6.5rem clamp(1.2rem, 4vw, 2.75rem) 6rem;
+  min-height: calc(100svh - 62px);
+  padding: 6.5rem max(clamp(1.2rem, 4vw, 2.75rem), calc((100% - 1180px) / 2)) 6rem;
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -848,7 +827,7 @@ html[data-time='malam'] .hero-fade {
 /* ---------- Shared section utilities ---------- */
 .section-pad {
   position: relative;
-  padding: 4rem clamp(1.2rem, 4vw, 2.75rem);
+  padding: 4rem max(clamp(1.2rem, 4vw, 2.75rem), calc((100% - 1180px) / 2));
 }
 
 .section-soft {
@@ -2046,7 +2025,7 @@ kbd {
 .quote-banner {
   position: relative;
   min-height: 280px;
-  padding: 3rem clamp(1.2rem, 4vw, 2.75rem);
+  padding: 3rem max(clamp(1.2rem, 4vw, 2.75rem), calc((100% - 1180px) / 2));
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -2092,7 +2071,7 @@ kbd {
 }
 
 .proto-strip {
-  padding: 2.6rem clamp(1.2rem, 4vw, 2.75rem);
+  padding: 2.6rem max(clamp(1.2rem, 4vw, 2.75rem), calc((100% - 1180px) / 2)) 5rem;
   background: var(--panel-2);
   border-top: 3px solid var(--ink);
   display: grid;
@@ -2456,9 +2435,8 @@ code {
 
 .ts-stage {
   position: relative;
-  width: min(100vw, calc(80vh * 16 / 9));
-  aspect-ratio: 16 / 9;
-  max-height: 80vh;
+  width: 100vw;
+  height: 100vh;
   overflow: hidden;
 }
 
@@ -2677,4 +2655,443 @@ code {
   html {
     scroll-behavior: auto;
   }
+}
+
+
+/* ===== Official ARUNIKA Logo & Poster Integration ===== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.brand-badge-img {
+  width: 28px;
+  height: 28px;
+  display: block;
+  border-radius: 4px;
+  box-shadow: 2px 2px 0 var(--ink);
+  flex-shrink: 0;
+}
+
+.hero-brand-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.hero-emblem-img {
+  width: clamp(50px, 7vw, 72px);
+  height: clamp(50px, 7vw, 72px);
+  display: block;
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 var(--ink), 0 0 22px var(--glow);
+  flex-shrink: 0;
+}
+
+.ts-logo-img {
+  display: block;
+  height: clamp(190px, 44vh, 360px);
+  width: auto;
+  max-width: 82vw;
+  margin: 0.5rem auto 1.25rem;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 24px rgba(10, 14, 30, 0.8));
+  animation: logo-in 1s steps(10) both 0.2s;
+}
+
+.poster-showcase {
+  max-width: 960px;
+  margin: 0 auto 2.5rem;
+  padding: 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) 1fr;
+  gap: 1.8rem;
+  align-items: center;
+}
+
+.poster-frame {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border: 2px solid var(--frame, #f2c45a);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  background: #161d3a;
+}
+
+.poster-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.poster-frame:hover .poster-img {
+  transform: scale(1.03);
+}
+
+.poster-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  text-align: left;
+}
+
+.poster-info h3 {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.6vw, 1.8rem);
+}
+
+.poster-quote {
+  margin: 0;
+  font-style: italic;
+  color: var(--accent, #f2c45a);
+  font-size: 1.05rem;
+}
+
+.poster-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.4rem;
+}
+
+@media (max-width: 720px) {
+  .poster-showcase {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .poster-frame {
+    max-width: 280px;
+    margin: 0 auto;
+  }
+  .poster-info {
+    align-items: center;
+    text-align: center;
+  }
+  .poster-actions {
+    justify-content: center;
+  }
+}
+
+
+/* ==========================================================
+   Playable GameStage (Sprite & Parallax Asli Stasiun Arunika)
+   ========================================================== */
+.game-stage-wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 0 0 2px var(--frame), 8px 8px 0 var(--ink);
+  outline: none;
+}
+
+.game-stage-wrap:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent), 8px 8px 0 var(--ink);
+}
+
+.stage-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0.65rem 1rem;
+  background: var(--ink);
+  color: #f8fafc;
+  font-family: var(--font-pixel);
+  font-size: 0.72rem;
+}
+
+.stage-badge {
+  color: var(--accent, #f2c45a);
+}
+
+.stage-hint {
+  color: #cbd5e1;
+  font-size: 0.68rem;
+}
+
+.game-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #0d1321;
+  border-block: 3px solid var(--ink);
+}
+
+.stage-bottom-bar {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  align-items: center;
+  background: var(--panel);
+}
+
+@media (min-width: 780px) {
+  .stage-bottom-bar {
+    grid-template-columns: 1.25fr 0.75fr;
+  }
+}
+
+.stage-dialog p {
+  margin: 0.3rem 0 0;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.stage-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
+.pad-btn {
+  border: 2px solid var(--ink);
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--font-pixel);
+  font-size: 0.72rem;
+  padding: 0.55rem 0.75rem;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.pad-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.pad-btn-accent {
+  background: var(--accent);
+  color: #161822;
+}
+
+/* ==========================================================
+   Cinematic Motion-Graphic Trailer Reel (STORYBOARD.md)
+   ========================================================== */
+.trailer-frame {
+  max-width: 960px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 0 0 2px var(--frame), 8px 8px 0 var(--ink);
+  background: #0b0e17;
+}
+
+.trailer-viewport {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #07090f;
+}
+
+.trailer-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center center;
+}
+
+.motion-pan-right {
+  animation: tr-pan-right 4.4s ease-out forwards;
+}
+
+.motion-pan-left {
+  animation: tr-pan-left 4.4s ease-out forwards;
+}
+
+.motion-zoom-in {
+  animation: tr-zoom-in 4.4s ease-out forwards;
+}
+
+.motion-zoom-out {
+  animation: tr-zoom-out 4.4s ease-out forwards;
+}
+
+.motion-shake-zoom {
+  animation: tr-shake-zoom 4.2s ease-out forwards;
+}
+
+.motion-flash-zoom {
+  animation: tr-flash-zoom 4.6s ease-out forwards;
+}
+
+@keyframes tr-pan-right {
+  from { transform: scale(1.12) translateX(-3%); }
+  to { transform: scale(1.16) translateX(3%); }
+}
+
+@keyframes tr-pan-left {
+  from { transform: scale(1.14) translateX(3%); }
+  to { transform: scale(1.14) translateX(-3%); }
+}
+
+@keyframes tr-zoom-in {
+  from { transform: scale(1.02); }
+  to { transform: scale(1.14); }
+}
+
+@keyframes tr-zoom-out {
+  from { transform: scale(1.16); }
+  to { transform: scale(1.03); }
+}
+
+@keyframes tr-shake-zoom {
+  0% { transform: scale(1.04); filter: brightness(1.35); }
+  12% { transform: scale(1.08) translate(-4px, 2px); }
+  20% { transform: scale(1.09) translate(4px, -2px); }
+  28% { transform: scale(1.10) translate(-2px, 1px); }
+  100% { transform: scale(1.16); filter: brightness(1); }
+}
+
+@keyframes tr-flash-zoom {
+  0% { transform: scale(1.22); filter: brightness(1.9) saturate(1.4); }
+  18% { transform: scale(1.12); filter: brightness(1.1); }
+  100% { transform: scale(1.04); filter: brightness(1); }
+}
+
+/* Weather & Atmospheric Overlays */
+.trailer-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fx-rain {
+  background-image: repeating-linear-gradient(
+    -15deg,
+    transparent,
+    transparent 16px,
+    rgba(190, 225, 255, 0.22) 16px,
+    rgba(190, 225, 255, 0.22) 17.5px
+  );
+  background-size: 200% 200%;
+  animation: fx-rain-move 0.45s linear infinite;
+}
+
+.fx-embers {
+  background:
+    radial-gradient(circle at 20% 80%, rgba(255, 110, 48, 0.28), transparent 45%),
+    radial-gradient(circle at 80% 30%, rgba(255, 60, 40, 0.22), transparent 45%);
+  animation: fx-pulse 1.8s ease-in-out infinite alternate;
+}
+
+.fx-fireflies {
+  background:
+    radial-gradient(circle at 30% 45%, rgba(160, 255, 200, 0.22), transparent 35%),
+    radial-gradient(circle at 75% 65%, rgba(255, 235, 140, 0.22), transparent 35%);
+  animation: fx-pulse 2.2s ease-in-out infinite alternate;
+}
+
+.fx-warm {
+  background: linear-gradient(180deg, rgba(255, 145, 70, 0.16), transparent 60%);
+}
+
+@keyframes fx-rain-move {
+  from { background-position: 0 0; }
+  to { background-position: -32px 64px; }
+}
+
+@keyframes fx-pulse {
+  from { opacity: 0.5; }
+  to { opacity: 1; }
+}
+
+.trailer-letterbox-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.85rem 1.1rem;
+  background: linear-gradient(180deg, rgba(8, 10, 18, 0.88), transparent);
+}
+
+.trailer-chapter {
+  font-family: var(--font-pixel);
+  font-size: 0.78rem;
+  color: #fde68a;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.trailer-caption-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1.5rem 1.25rem 0.9rem;
+  background: linear-gradient(0deg, rgba(8, 10, 18, 0.92), transparent);
+}
+
+.trailer-caption-text {
+  margin: 0 0 0.65rem;
+  color: #f8fafc;
+  font-size: 0.98rem;
+  text-shadow: 1px 1px 0 #000;
+  animation: swap-in 0.4s steps(4) both;
+}
+
+.trailer-progress-track {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+
+.trailer-progress-fill {
+  height: 100%;
+  background: var(--accent, #f2c45a);
+  transition: width 0.06s linear;
+}
+
+.trailer-timeline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  border-top: 3px solid var(--ink);
+  background: var(--panel);
+}
+
+.timeline-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  border: 0;
+  border-right: 2px solid var(--ink);
+  background: transparent;
+  color: var(--text-muted);
+  padding: 0.65rem 0.85rem;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-sans);
+}
+
+.timeline-btn span {
+  font-family: var(--font-pixel);
+  font-size: 0.7rem;
+  color: var(--accent);
+}
+
+.timeline-btn small {
+  font-size: 0.74rem;
+  line-height: 1.2;
+}
+
+.timeline-btn.is-active {
+  background: var(--accent-soft);
+  color: var(--text);
 }

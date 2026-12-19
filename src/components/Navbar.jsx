@@ -7,11 +7,11 @@ const TIME_OPTIONS = [
 ];
 
 const LINKS = [
+  { id: 'playable-stage', label: 'Mainkan' },
   { id: 'tentang', label: 'Tentang' },
   { id: 'dunia', label: 'Dunia' },
   { id: 'karakter', label: 'Karakter' },
-  { id: 'gameplay', label: 'Gameplay' },
-  { id: 'cuplikan-cerita', label: 'Cuplikan' },
+  { id: 'trailer-reel', label: 'Trailer' },
   { id: 'media', label: 'Media' },
   { id: 'jurnal', label: 'Jurnal' }
 ];
@@ -28,7 +28,13 @@ export default function Navbar({
     <header className="site-header">
       <div className="header-inner">
         <a href="#hero" className="brand">
-          <span className="brand-badge-icon" aria-hidden="true" />
+          <img
+            src="/assets/images/icon_arunika.png"
+            alt="Logo ARUNIKA"
+            className="brand-badge-img pixel-art"
+            width="32"
+            height="32"
+          />
           <span className="brand-stack">
             <span className="brand-name">ARUNIKA</span>
             <span className="brand-area" aria-live="polite">

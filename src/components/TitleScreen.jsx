@@ -61,8 +61,12 @@ export default function TitleScreen({ lines, onFinish, instant }) {
         {isTitle ? (
           <div className="ts-logo">
             <span className="ts-kicker">Langit yang Terlupakan</span>
-            <h1>ARUNIKA</h1>
-            <p>The Forgotten Sky</p>
+            <img
+              src="/assets/images/logo_arunika.png"
+              alt="ARUNIKA — The Forgotten Sky"
+              className="ts-logo-img pixel-art"
+            />
+            <h1 className="sr-only">ARUNIKA</h1>
             <span className="ts-press">▶ Tekan Spasi / Klik untuk Mulai</span>
           </div>
         ) : (

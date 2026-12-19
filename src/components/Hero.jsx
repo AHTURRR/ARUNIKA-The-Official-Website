@@ -81,22 +81,33 @@ export default function Hero({
 
       <div className="hero-content">
         <div className="hero-status-row">
-          <span className="status-pill status-proto">Prototype • Godot 4.8 • Windows</span>
+          <span className="status-pill status-proto">Metriks Studio × Nezzy Garage • Godot 4.8</span>
           <span className="clock-text">Kartu Raka {timeConfig.clock} WIB</span>
         </div>
 
         <h1 className="hero-title">
           <span className="hero-kicker">Langit yang Terlupakan</span>
-          <span className="hero-logo" data-text="ARUNIKA">
-            ARUNIKA
+          <span className="hero-brand-row">
+            <img
+              src="/assets/images/icon_arunika.png"
+              alt=""
+              aria-hidden="true"
+              className="hero-emblem-img pixel-art"
+              width="68"
+              height="68"
+            />
+            <span className="hero-logo" data-text="ARUNIKA">
+              ARUNIKA
+            </span>
           </span>
         </h1>
 
         <div className="hero-desc game-panel">
           <span className="dialog-name">Narator</span>
           <p>
+            <em>&ldquo;Some stories are never truly forgotten.&rdquo;</em> —{' '}
             <strong>Interactive Narrative Companion</strong> untuk{' '}
-            <em>The Forgotten Sky</em>—petualangan naratif 2D pixel art bernuansa misteri, realisme
+            <em>The Forgotten Sky</em>, petualangan naratif 2D pixel art bernuansa misteri, realisme
             magis, dan psikologis di kota pesisir Arunika.
           </p>
         </div>

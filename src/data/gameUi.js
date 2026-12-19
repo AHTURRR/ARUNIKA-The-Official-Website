@@ -3,11 +3,13 @@
 
 export const AREAS = [
   { id: 'hero', label: 'Stasiun Arunika' },
+  { id: 'playable-stage', label: 'Cuplikan Playable' },
   { id: 'tentang', label: 'Premis Cerita' },
   { id: 'dunia', label: 'Peta Dunia' },
   { id: 'karakter', label: 'Arsip Tokoh' },
   { id: 'gameplay', label: 'Cara Bermain' },
   { id: 'cuplikan-cerita', label: 'Cuplikan Cerita' },
+  { id: 'trailer-reel', label: 'Trailer Sinematik' },
   { id: 'media', label: 'Galeri Media' },
   { id: 'jurnal', label: 'Jurnal Dev' },
   { id: 'unduh', label: 'Coba Prototipe' }

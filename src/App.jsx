@@ -11,6 +11,8 @@ import MediaGallery from './components/MediaGallery.jsx';
 import DevJournal from './components/DevJournal.jsx';
 import TitleScreen from './components/TitleScreen.jsx';
 import TasRaka from './components/TasRaka.jsx';
+import GameStage from './components/GameStage.jsx';
+import TrailerReel from './components/TrailerReel.jsx';
 
 const TIME_ORDER = ['siang', 'sore', 'malam'];
 const MECH_ICONS = ['🚶', '💬', '🎒', '📱', '🌗', '🐈'];
@@ -31,7 +33,9 @@ const REVEAL_SELECTORS = [
   '.journal-card',
   '.quote-text',
   '.proto-left',
-  '.proto-right'
+  '.proto-right',
+  '.game-stage-wrap',
+  '.trailer-frame'
 ].join(',');
 
 function isTypingTarget(el) {
@@ -227,9 +231,6 @@ export default function App() {
         <TitleScreen lines={INTRO_LINES} onFinish={finishIntro} instant={reducedMotion} />
       )}
 
-      <div className="ambient-backdrop" aria-hidden="true">
-        <img key={timeConfig.heroImg} src={timeConfig.heroImg} alt="" className="pixel-art" />
-      </div>
       <div className="crt-overlay" aria-hidden="true" />
 
       <audio ref={audioRef} loop preload="none">
@@ -259,6 +260,8 @@ export default function App() {
             onVolumeChange={handleVolumeChange}
             onOpenBag={() => setBagOpen(true)}
           />
+
+          <GameStage timeMode={timeMode} reducedMotion={reducedMotion} />
 
           {/* About the Game & Story (PRD 8.2 & 8.3) */}
           <section id="tentang" className="section-pad">
@@ -310,14 +313,13 @@ export default function App() {
                   dipenuhi percakapan campur bahasa Indonesia–Jawa Pekalongan.
                 </p>
                 <p className="body-muted">
-                  Website ini disusun untuk memperkaya pengalaman mengenal dunia game, bukan
-                  menggantikan game itu sendiri. Kelanjutan cerita setelah prototipe saat ini belum
-                  ditulis dan tidak dispekulasikan di sini.
+                  Dari hari-hari biasa di kampung, jalannya membawa Raka ke gunung, ke hutan yang
+                  tidak seharusnya ada, dan ke bawah langit yang merah.
                 </p>
 
                 <div className={`spoiler-box game-panel ${spoilerOpen ? 'is-open' : ''}`}>
                   <div className="spoiler-head">
-                    <span className="status-pill status-exp">⚠ Ringkasan Adegan 3 (Spoiler Ringan)</span>
+                    <span className="status-pill status-exp">⚠ Cuplikan Bab Lanjutan (Spoiler Ringan)</span>
                     <button
                       type="button"
                       className="mini-btn"
@@ -329,11 +331,12 @@ export default function App() {
                   </div>
                   {spoilerOpen && (
                     <p className="spoiler-text swap-in">
-                      Pada pagi hari setelah bermalam di Desa Pendek, Raka mengantar Adik hingga
-                      gerbang <strong>SDN 1 Arunika</strong>, lalu melewati{' '}
-                      <strong>Gang Kenanga</strong>. Di sana ia menolong seorang mahasiswi yang
-                      jalannya dihalangi lima pemuda—dan menyadari ia adalah <strong>Fillya</strong>,
-                      teman sekelasnya waktu SMA.
+                      Selain mengantar Adik ke <strong>SDN 1 Arunika</strong> dan bereuni dengan{' '}
+                      <strong>Fillya</strong> di <strong>Gang Kenanga</strong>, perjalanan Raka
+                      berlanjut melintasi <strong>Universitas Arunika</strong>, pusat kota hujan,
+                      jalur gunung, hutan fantasi, hingga menghadapi <strong>Murkala</strong> di
+                      reruntuhan kastil dengan pertarungan <em>real-time</em> dan{' '}
+                      <strong>Jurus Gerbang Emas</strong>.
                     </p>
                   )}
                 </div>
@@ -362,6 +365,10 @@ export default function App() {
                 <dd>
                   {ARUNIKA_DATA.game.engine} • {ARUNIKA_DATA.game.platform}
                 </dd>
+              </div>
+              <div className="spec-card game-panel">
+                <dt>🏷 Studio</dt>
+                <dd>{ARUNIKA_DATA.game.studio}</dd>
               </div>
               <div className="spec-card game-panel">
                 <dt>🚧 Status</dt>
@@ -440,6 +447,8 @@ export default function App() {
 
           <StoryPreview nodes={ARUNIKA_DATA.storyPreviewNodes} reducedMotion={reducedMotion} />
 
+          <TrailerReel reducedMotion={reducedMotion} />
+
           <MediaGallery media={ARUNIKA_DATA.media} onOpenLightbox={setLightboxItem} />
 
           <DevJournal entries={ARUNIKA_DATA.journal} />
@@ -461,13 +470,13 @@ export default function App() {
 
           <section id="unduh" className="proto-strip">
             <div className="proto-left">
-              <span className="status-pill status-proto">Prototype / In Development</span>
-              <h2 className="pixel-heading-sm">Status Ketersediaan &amp; Cara Mencoba</h2>
+              <span className="status-pill status-proto">{ARUNIKA_DATA.game.developmentStatus}</span>
+              <h2 className="pixel-heading-sm">Cara Menjalankan Proyek (Windows)</h2>
               <p>
-                Build unduhan publik belum dirilis karena game masih dalam tahap prototipe. Untuk
-                mencoba versi pengembangan saat ini di <strong>Windows</strong>, pasang{' '}
-                <strong>Godot 4.8</strong>, klon repositori proyek, lalu tekan <kbd>F5</kbd> di
-                Godot Editor (atau jalankan <code>.\tests\run_tests.ps1</code> untuk tes perilaku).
+                Pasang <strong>Godot 4.8</strong>, buka folder repositori di Godot Editor, lalu
+                tekan <kbd>F5</kbd>. Build debug menyediakan menu pengembang (<kbd>Esc</kbd> →{' '}
+                <strong>Dev mode</strong> atau <kbd>F9</kbd>) untuk pindah lokasi serta mengatur
+                misi, waktu, dan cuaca. Tes otomatis: <code>.\tests\run_tests.ps1</code>.
               </p>
             </div>
             <div className="proto-right">
@@ -480,10 +489,9 @@ export default function App() {
                 </a>
               </div>
               <p className="footer-credits">
-                Cerita, karakter, lokasi, pixel art (Aseprite), dan musik &ldquo;Sore di
-                Arunika&rdquo; dibuat khusus untuk proyek ARUNIKA. Atribusi suara kereta (Wikimedia
-                Commons): PascalHD (CC BY 4.0) &amp; Bert76 (CC0). Plugin pihak ketiga:{' '}
-                <code>addons/godot_ai/</code>.
+                © Metriks Studio × Nezzy Garage. Godot Engine (MIT) · Aseprite · PixelLab ·
+                VfxSmith free library (MIT). Suara kereta (Wikimedia Commons): PascalHD (CC BY 4.0)
+                &amp; Bert76 (CC0).
               </p>
             </div>
           </section>
