@@ -95,7 +95,7 @@ export default function TrailerReel({ reducedMotion }) {
         <h2 className="pixel-heading">Trailer Interaktif 6 Babak</h2>
         <p className="body-muted">
           Animasi gerak kamera (pan, zoom, efek hujan, bara api langit merah, dan kilatan jurus)
-          yang disusun mengikuti urutan <code>trailer/STORYBOARD.md</code> dari repositori game.
+          yang disusun mengikuti alur storyboard resmi trailer ARUNIKA.
         </p>
       </div>
 

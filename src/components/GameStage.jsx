@@ -375,8 +375,8 @@ export default function GameStage({ timeMode, reducedMotion }) {
         <p className="body-muted">
           Bukan sekadar gambar diam—gerakkan <strong>Raka Aditya</strong> langsung di peron Stasiun
           Arunika menggunakan sprite animasi asli (<code>raka_idle</code>, <code>walk</code>,{' '}
-          <code>run</code>, <code>jump</code>, <code>interact</code>) dan layer paralaks dari
-          repositori game.
+          <code>run</code>, <code>jump</code>, <code>interact</code>) dan layer paralaks asli dari
+          game ARUNIKA.
         </p>
       </div>
 

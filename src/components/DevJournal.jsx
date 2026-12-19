@@ -9,7 +9,7 @@ export default function DevJournal({ entries }) {
         <p className="eyebrow-wide">AREA 07 • DEVELOPMENT JOURNAL</p>
         <h2 className="pixel-heading">Catatan Pengembangan</h2>
         <p className="body-muted">
-          Dokumentasi progres berdasarkan milestone dan catatan teknis di repositori proyek.
+          Dokumentasi progres berdasarkan milestone dan catatan pengembangan resmi ARUNIKA.
         </p>
       </div>
 

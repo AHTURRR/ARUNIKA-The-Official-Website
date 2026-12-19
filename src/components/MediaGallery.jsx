@@ -27,7 +27,7 @@ export default function MediaGallery({ media, onOpenLightbox }) {
         <p className="eyebrow-wide">AREA 06 • MEDIA GALLERY</p>
         <h2 className="pixel-heading">Poster Resmi &amp; Cuplikan Visual</h2>
         <p className="body-muted">
-          Poster resmi dan tangkapan layar dari repositori ARUNIKA. Klik gambar untuk melihat
+          Poster resmi dan tangkapan layar dari pengembangan game ARUNIKA. Klik gambar untuk melihat
           ukuran penuh beserta catatan kreditnya.
         </p>
       </div>

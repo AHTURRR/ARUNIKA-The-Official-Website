@@ -10,9 +10,7 @@ export const ARUNIKA_DATA = {
     atmosphere: 'Misteri, Realisme Magis, Psikologis',
     engine: 'Godot 4.8',
     platform: 'Windows',
-    developmentStatus: 'In Development (Commit 2cc180d)',
-    repoUrl: 'https://github.com/NezzyGremory/ARUNIKA',
-    issuesUrl: 'https://github.com/NezzyGremory/ARUNIKA/issues'
+    developmentStatus: 'In Development • Windows'
   },
 
   timeModes: {
@@ -329,17 +327,17 @@ export const ARUNIKA_DATA = {
 
   journal: [
     {
-      slug: 'update-2cc180d-ekspansi-dunia',
-      date: '18 Des 2026 • 2cc180d',
+      slug: 'ekspansi-dunia-cuaca-pertarungan',
+      date: '18 Des 2026',
       category: 'Update Besar',
       status: 'Verified / In Build',
       title: 'Ekspansi Penuh Dunia Arunika, Cuaca Dinamis & Pertarungan Real-Time',
       summary: 'Menghadirkan UNIRU, Pasar Arunika, Alun-alun, Pusat Kota Hujan, Persawahan, Gunung, Hutan Fantasi, Kastil & Murkala, sistem pertarungan real-time, serta mode Jelajah Bebas.',
-      details: 'Pembaruan commit 2cc180d dari Metriks Studio × Nezzy Garage memperluas ARUNIKA secara menyeluruh: mulai dari sistem cuaca (mendung, gerimis, hujan deras, genangan tumbuh), pertarungan real-time berbasis timing (tebas, tangkis, guling, dan Jurus Gerbang Emas), mode Jelajah Bebas dengan Peta (M) setelah tamat, hingga Dev Mode (F9) pada build debug untuk uji area, misi, waktu, dan cuaca.'
+      details: 'Pembaruan besar dari Metriks Studio × Nezzy Garage ini memperluas ARUNIKA secara menyeluruh: mulai dari sistem cuaca (mendung, gerimis, hujan deras, genangan tumbuh), pertarungan real-time berbasis timing (tebas, tangkis, guling, dan Jurus Gerbang Emas), hingga mode Jelajah Bebas dengan Peta (M) setelah cerita tamat.'
     },
     {
       slug: 'adegan-3-gang-kenanga',
-      date: '14 Des 2026 • 3875834',
+      date: '14 Des 2026',
       category: 'Devlog • Adegan 3',
       status: 'Verified / In Build',
       title: 'Pagi di SDN 1 Arunika & Pertemuan Tak Terduga di Gang Kenanga',
@@ -352,8 +350,8 @@ export const ARUNIKA_DATA = {
       category: 'Fondasi Proyek',
       status: 'Verified / In Build',
       title: 'Stasiun Arunika, Desa Pendek & Sistem Waktu Kartu Raka',
-      summary: 'Membangun fondasi kota pesisir di Godot 4.8 dengan pixel art Aseprite, musik "Sore di Arunika", tas & HP Raka, serta pengujian perilaku headless.',
-      details: 'Fondasi ARUNIKA dibangun dengan Godot 4.8 (GDScript) dan skrip pengujian perilaku otomatis (.\\tests\\run_tests.ps1). Seluruh cahaya, bayangan, lampu kios, dan rutinitas warga mengikuti jam di Kartu Raka.'
+      summary: 'Membangun fondasi kota pesisir di Godot 4.8 dengan pixel art Aseprite, musik "Sore di Arunika", serta fitur tas dan HP Raka.',
+      details: 'Fondasi ARUNIKA dibangun dengan Godot 4.8 (GDScript) dengan fokus pada atmosfer kota pesisir. Seluruh cahaya, bayangan, lampu kios, dan rutinitas warga berubah secara dinamis mengikuti jam di Kartu Raka.'
     }
   ],
 

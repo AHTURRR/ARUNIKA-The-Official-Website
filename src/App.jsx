@@ -471,21 +471,21 @@ export default function App() {
           <section id="unduh" className="proto-strip">
             <div className="proto-left">
               <span className="status-pill status-proto">{ARUNIKA_DATA.game.developmentStatus}</span>
-              <h2 className="pixel-heading-sm">Cara Menjalankan Proyek (Windows)</h2>
+              <h2 className="pixel-heading-sm">Status Pengembangan &amp; Rilis (Windows)</h2>
               <p>
-                Pasang <strong>Godot 4.8</strong>, buka folder repositori di Godot Editor, lalu
-                tekan <kbd>F5</kbd>. Build debug menyediakan menu pengembang (<kbd>Esc</kbd> →{' '}
-                <strong>Dev mode</strong> atau <kbd>F9</kbd>) untuk pindah lokasi serta mengatur
-                misi, waktu, dan cuaca. Tes otomatis: <code>.\tests\run_tests.ps1</code>.
+                <strong>ARUNIKA — Langit Yang Terlupakan</strong> saat ini sedang dalam tahap
+                pengembangan oleh <strong>{ARUNIKA_DATA.game.studio}</strong> menggunakan{' '}
+                <strong>{ARUNIKA_DATA.game.engine}</strong> untuk platform Windows. Tautan unduhan
+                publik akan tersedia di halaman ini ketika versi rilis siap dibagikan.
               </p>
             </div>
             <div className="proto-right">
               <div className="proto-btn-row">
-                <a href={ARUNIKA_DATA.game.repoUrl} target="_blank" rel="noopener noreferrer" className="btn-pill-primary">
-                  ▶ Repositori GitHub
+                <a href="#playable-stage" className="btn-pill-primary">
+                  ▶ Coba Cuplikan Playable
                 </a>
-                <a href={ARUNIKA_DATA.game.issuesUrl} target="_blank" rel="noopener noreferrer" className="btn-pill-secondary">
-                  Masukan &amp; Bug ↗
+                <a href="#trailer-reel" className="btn-pill-secondary">
+                  Tonton Trailer Sinematik
                 </a>
               </div>
               <p className="footer-credits">
